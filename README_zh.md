@@ -1,5 +1,7 @@
 # tinylas
 
+**[English](README.md) | [简体中文](README_zh.md)**
+
 轻量级 LAS 点云文件读写库,支持 ASPRS LAS 规范 **1.2 ~ 1.5** 全版本、全点格式(PDRF 0-10)。
 
 ## 设计特点: IO 写入效率(相比 liblas)

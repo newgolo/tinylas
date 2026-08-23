@@ -1,5 +1,7 @@
 # tinylas
 
+**[English](README.md) | [简体中文](README_zh.md)**
+
 A lightweight LAS point cloud read/write library supporting the full ASPRS LAS specification **1.2 ~ 1.5** with all point data record formats (PDRF 0-10).
 
 ## Key Feature: Write I/O Efficiency (vs liblas)
@@ -185,7 +187,3 @@ The official ASPRS LAS spec documents are under docs/:
 Released under the [MIT License](LICENSE).
 
 Copyright (c) 2026 tinylas contributors
-
-## Chinese Version
-
-A Chinese version of this document is available at [README_zh.md](README_zh.md).
