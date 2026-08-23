@@ -1,0 +1,53 @@
+# ================= 构建输出 =================
+# xbuild 下按平台生成的构建/安装/打包产物
+xbuild/*/
+xbuild/*.tar.gz
+
+# ================= 预编译第三方库(如存在) =================
+prebuilt/
+
+# ================= 测试生成的文件 =================
+# test_las_writer 生成的立方体点云(约200MB/4个文件)
+sources/tinylas/test/map_v*.las
+
+# ================= 编译中间产物 =================
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exe
+*.out
+
+# ================= CMake 中间文件 =================
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+build/
+*.cmake.in
+
+# ================= 个人 / 代理配置 =================
+# pi coding agent 技能与行为准则(个人配置, 不提交)
+.pi/
+AGENTS.md
+
+# ================= 编辑器 / IDE =================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+
+# ================= 系统文件 =================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ================= 日志 =================
+*.log

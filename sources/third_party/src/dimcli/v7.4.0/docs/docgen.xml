@@ -1,0 +1,123 @@
+﻿<!--
+Copyright Glen Knowles 2020 - 2025.
+Distributed under the Boost Software License, Version 1.0.
+
+docgen config file
+https://github.com/gknowles/dimapp/tree/master/tools/docgen
+-->
+<Docs>
+  <Site name="DIMCLI" favicon="favicon.ico" outDir="../vendor/gh-pages">
+    <GitHub repoUrl="https://github.com/gknowles/dimcli/"/>
+    <Version tag="HEAD"/>
+    <Version tag="v7.4.0" default="true"/>
+    <Version tag="v7.3.0"/>
+    <Version tag="v7.2.0"/>
+    <Version tag="v7.1.1"/>
+    <Version tag="v7.1.0"/>
+    <Version tag="v7.0.0"/>
+    <Version tag="v6.2.1" layout="adoc"/>  <!-- layout missing in v6.2.1 -->
+    <Version tag="v6.2.0"/>
+    <Version tag="v6.1.0"/>
+    <Version tag="v6.0.0" layout="v6"/>    <!-- first version with docgen -->
+    <Version tag="v5.0.2" layout="md +ref"/>
+    <Version tag="v5.0.1" layout="md +ref"/>
+    <Version tag="v5.0.0" layout="md +ref"/>
+    <Version tag="v4.1.0" layout="md"/>
+    <Version tag="v4.0.1" layout="md"/>
+    <Version tag="v3.1.1" layout="md"/>
+    <Version tag="v3.1.0" layout="md"/>
+    <Version tag="v3.0.0" layout="md"/>
+    <Version tag="v2.0.0" layout="md"/>
+    <Version tag="v1.0.3" layout="md"/>
+  </Site>
+  <Layout name="default">
+    <Page name="User's Guide" file="guide.adoc" default="true"/>
+    <Page name="Reference" file="reference.adoc"/>
+    <Page name="Change Log" file="../CHANGELOG.md" url="changelog"/>
+    <Page name="ReadMe" file="../README.md" site="false"/>
+  </Layout>
+  <Layout name="adoc">
+    <Page name="User's Guide" file="guide.adoc" default="true"/>
+    <Page name="Reference" file="reference.adoc"/>
+    <Page name="Change Log" file="../CHANGELOG.md" url="changelog"/>
+  </Layout>
+  <Layout name="v6">
+    <Page name="User's Guide" file="guide.adoc" default="true">
+      <!--
+      Patch 5 ='s down to 4 to suppress warning.
+
+      Without this patch Asciidoctor complains (correctly according to the
+      AsciiDoc spec) that there's a jump from "===" to "=====" without an
+      intervening "====" section.
+      -->
+      <Patch>
+        <![CDATA[
+diff --git a/docs/guide.adoc b/docs/guide.adoc
+index 3374002..9d19b44 100644
+--- a/docs/guide.adoc
++++ b/docs/guide.adoc
+@@ -1187,7 +1187,7 @@ Options:
+   --help          Show this message and exit.
+ ----
+
+-===== CliLocal
++==== CliLocal
+ You can also use Dim::CliLocal, a completely self-contained parser, if you
+ need to redefine options, have results from multiple parses at once, or
+ otherwise avoid the shared configuration referenced by Dim::Cli.
+]]></Patch>
+    </Page>
+    <Page name="Reference" file="reference.adoc"/>
+    <Page name="Change Log" file="../CHANGELOG.md" url="changelog"/>
+  </Layout>
+  <Layout name="md +ref">
+    <Page name="User's Guide" file="src/guide.md" xrefFile="guide.md"
+        default="true"/>
+    <Page name="Reference" file="src/reference.md"/>
+    <Page name="Change Log" file="../CHANGELOG.md" url="changelog"/>
+  </Layout>
+  <Layout name="md">
+    <Page name="User's Guide" file="README.md" url="guide" default="true"/>
+    <Page name="Change Log" file="../CHANGELOG.md" url="changelog"/>
+  </Layout>
+  <PageLayout name="default">
+    <Column content="toc" maxWidth="25%"/>
+    <Column content="body"/>
+  </PageLayout>
+
+  <Samples outDir="../bin/docgen">
+    <Code>
+      <Lang name="C++"/>
+      <Lang name="cpp"/>
+      <File extension="cpp"/>
+      <Compile untracked="true">
+        <Arg value="cl"/>
+        <Arg value="/nologo"/>
+        <Arg value="/std:c++latest"/>
+        <Arg value="/permissive-"/>
+        <Arg value="/W4"/>
+        <Arg value="/wd4100"/> <!-- unreferenced formal parameter -->
+        <Arg value="/wd4459"/> <!-- declaration hides global declaration -->
+        <Arg value="/wd4996"/> <!-- function or variable may be unsafe -->
+        <Arg value="/WX"/>
+        <Arg value="/Z7"/>
+        <Arg value="/I../../../../libs"/>
+        <Arg value="/Fea.out"/>
+        <Arg value="../../../../libs/dimcli/cli.cpp"/>
+      </Compile>
+    </Code>
+    <Script>
+      <Lang name="shell session"/>
+      <Lang name="console"/>
+      <ShellPrefix value="$ "/>
+      <CommentPrefix value="$ #"/>
+      <SetEnv regex="^\$\sexport\s([^=&quot;]+)=(.*)$"/>
+      <SetEnv regex="^\$\sexport\s&quot;([^=&quot;]+)=([^&quot;]*)&quot;$"/>
+      <Shell>
+        <Arg value="cmd"/>
+        <Arg value="/D"/> <!-- disable execution of autorun commands -->
+        <Arg value="/C"/> <!-- execute string and terminate -->
+      </Shell>
+    </Script>
+  </Samples>
+</Docs>

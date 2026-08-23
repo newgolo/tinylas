@@ -1,0 +1,593 @@
+﻿////
+Copyright Glen Knowles 2019 - 2025.
+Distributed under the Boost Software License, Version 1.0.
+////
+
+= Reference
+:idprefix:
+:idseparator: -
+
+== Classes
+
+[cols=2, options=autowidth]
+|===
+| <<guide.adoc#basic-usage, Cli>>
+| Handle to the shared command line configuration, this shared configuration
+allows options to be statically registered from multiple source files.
+
+| <<guide.adoc#multiple-parsers, CliLocal>>
+| Standalone cli instance independent of the shared configuration.
+
+| Cli::Convert
+| Class for converting between strings and values, provides toString<T>() and
+fromString<T>() members. Is a base class of Cli::Opt&lt;T> and
+Cli::OptVec&lt;T>.
+
+| Cli::Opt&lt;T>
+| Reference to single value option and it's metadata.
+
+| Cli::OptVec&lt;T>
+| Reference to vector of values and metadata for vector option.
+|===
+
+== Application
+
+[%autowidth]
+|===
+2+| Configure
+
+| cli.<<guide.adoc#before-actions, before>>
+| Add action taken after environment variable and response file expansion but
+before any individual arguments are parsed.
+
+| cli.conin
+| Get console input stream that will be used for prompting.
+
+| cli.conout
+| Get console output stream that will be used for prompting.
+
+| cli.<<guide.adoc#environment-variable, envOpts>>
+| Environment variable to get initial options from. Defaults to the empty
+string, but when set the content of the named variable is parsed into args
+which are then inserted into the argument list right after arg0.
+
+| cli.<<guide.adoc#help-option, helpNoArgs>>
+| Adds before action that replaces empty command lines with "--help".
+
+| cli.iostreams
+| Changes the streams used for prompting, printing help messages, etc. Mainly
+intended for testing. Setting to null restores the defaults which are cin and
+cout respectively.
+
+| cli.<<guide.adoc#paragraphs, maxWidth>>
+| Change the column at which errors and help text wraps. Defaults from 80 down
+to 50 depending on width of output console.
+
+| cli.<<guide.adoc#response-files, responseFiles>>
+| Enabled by default, response file expansion replaces arguments of the form
+"@file" with the contents of the file.
+
+2+h| Parse and execute
+
+| cli.<<guide.adoc#subcommands, exec>>
+| Executes the action of the matched command, optionally parsing first. The
+action then calls fail(), badUsage(), or parseExit() for abnormal events.
+
+| cli.<<guide.adoc#basic-usage, parse>>
+| Parse the command line, populate the options, and set the error and other
+miscellaneous state. Returns true if processing should continue.
+
+| cli.resetValues
+| Sets all options to their defaults, called internally when parsing starts.
+
+2+h| After parsing
+
+| cli.errMsg
+| Error message, only meaningful when exitCode() != EX_OK
+
+| cli.errDetail
+| Additional information to help the user correct their mistake, may be empty.
+
+| cli.<<guide.adoc#basic-usage, exitCode>>
+| EX_OK (0), EX_USAGE, or any value set by user defined actions.
+
+| cli.<<guide.adoc#flag-options, progName>>
+| Program name received in argv[0]
+
+| cli.<<guide.adoc#exec-actions, parseAborted>>
+| Returns whether cli.badUsage() or cli.parseExit() was called while processing
+cli.parse() or cli.exec().
+
+2+h| Helpers
+
+| Cli::consoleEnableEcho
+| Turns console echo on or off.
+
+| Cli::consoleWidth
+| Get the console width, optionally try getting it from the current console,
+otherwise fallback to the built in default.
+|===
+
+== Option Names
+
+Names are passed in as a whitespace separated list where the individual names,
+with optional prefix/suffix modifiers, take one of four forms:
+
+[%autowidth]
+|===
+| Type of name                              | Example
+
+| short name (single character)             | f
+| long name (more than one character)       | file
+| optional operand (within square brackets) | [file name]
+| required operand (within angle brackets)  | &lt;file>
+|===
+
+[%autowidth, cols="1^,9<"]
+|===
+2+<h| Prefixes
+| ! | For boolean options, when setting the value it is first inverted.
+| ? | For non-boolean options, makes the value
+<<guide.adoc#optional-values, optional>>.
+| * | For options, makes it take a <<guide.adoc#value-list, value list>>.
+
+2+<h| Suffixes
+| . | For boolean options with long names, suppresses the addition of the "no-"
+version.
+| ! | Final option, all following arguments will be operands.
+|===
+
+== Options
+
+[%autowidth]
+|===
+2+| Create
+
+| cli.<<guide.adoc#options, opt<T{gt}>>
+| Add command line option, flag, or operand with a single value.
+
+| cli.<<guide.adoc#vector-options, optVec<T{gt}>>
+| Add multivalued option, flag, or operand.
+
+| cli.<<guide.adoc#confirm-option, confirmOpt>>
+| Add -y, --yes option that exits early when false and has an "are you sure?"
+style prompt when it's not present.
+
+| cli.<<guide.adoc#help-option, helpOpt>>
+| Get reference to internal help option, can be used to change the description,
+option group, etc. To completely replace it, add another option that responds
+to --help.
+
+| cli.<<guide.adoc#password-prompting, passwordOpt>>
+| Add --password option and prompts for a password if it's not given on the
+command line. If confirm is true and it's not on the command line you have to
+enter it twice.
+
+| cli.<<guide.adoc#version-option, versionOpt>>
+| Add --version option that shows "${progName.filename()} version $\{ver}" and
+exits. An empty progName defaults to argv[0].
+
+2+h| Configure
+
+| opt.<<guide.adoc#after-actions, after>>
+| Add action to run after all arguments have been parsed, any number of after
+actions can be added and will, for each option, be called in the order they're
+added.
+
+| opt.allCmds
+| Change option to be a member of all known commands, with or without also
+including the top level.
+
+| opt.<<guide.adoc#any-units, anyUnits>>
+| Given a series of unit names and factors, incoming values have trailing unit
+names removed and are multiplied by the factor.
+
+| opt.<<guide.adoc#check-actions, check>>
+| Add action to take immediately after each value is parsed, unlike parsing
+itself where there can only be one action, any number of check actions can be
+added.
+
+| opt.<<guide.adoc#choice, choice>>
+| Adds a choice, when choices have been added only values that match one of the
+choices are allowed. Useful for things like enums where there is a controlled
+set of possible values.
+
+| opt.<<guide.adoc#range-and-clamp, clamp>>
+| Forces the value to be within the range, if it's less than the low it's set
+to the low, if higher than high it's made merely high.
+
+| opt.<<guide.adoc#subcommands, command>>
+| Change subcommand for which this is an option.
+
+| opt.defaultValue
+| Query or change the default value of an opt after it has been created.
+
+| opt.<<guide.adoc#final-option, finalOpt>>
+| Interpret all following arguments as operands.
+
+| opt.<<guide.adoc#flag-values, flagValue>>
+| Turns the option into a flag value. There are normally multiple flags pointed
+at a single external value, each of which sets it to a different value, with
+one flagged as the default.
+
+| opt.imbue
+| Change the locale used when values for this opt are parsed via iostream.
+Defaults to the user's preferred locale (aka locale("")) for arithmetic types
+and the "C" locale for everything else.
+
+| opt.<<guide.adoc#optional-values, implicitValue>>
+| The implicit value is used for options with optional values when the
+argument was specified in the command line without a value, defaults to T{}.
+
+| opt.<<guide.adoc#parse-actions, parse>>
+| Change the action to take when parsing this argument.
+
+| opt.<<guide.adoc#prompting, prompt>>
+| Enables prompting. When the option hasn't been provided on the command line
+the user will be prompted for it. Use Cli::fPrompt* flags to adjust behavior.
+
+| opt.<<guide.adoc#range-and-clamp, range>>
+| Fail if the value given for this option is not in within the range
+(inclusive) of low to high.
+
+| opt.<<guide.adoc#require, require>>
+| Causes a check whether the option value was set during parsing, and reports
+badUsage() if it wasn't.
+
+| opt.<<guide.adoc#si-units, siUnits>>
+| Removes the symbol and, if SI unit prefixes (m, k, ki, M, Mi, etc) are
+present, multiplies by the corresponding factor.
+
+| opt.<<guide.adoc#time-units, timeUnits>>
+| Adjusts the value to seconds when time units are present: removes the units
+(y, w, d, h, m, s, ms, us, ns) and multiplies by the required factor.
+
+| optVec.<<guide.adoc#vector-options, size>>
+| Change the number of values that can be assigned to a vector option. Defaults
+to a minimum of 1 and a maximum of -1 (unlimited).
+
+2+h| While parsing (called from application defined parse, check, and after
+actions)
+
+| cli.badRange
+| Calls cli.badUsage() with "Out of range" message with the allowed low and
+high in the error detail.
+
+| cli.<<guide.adoc#after-actions, badUsage>>
+| Intended for use in action callbacks. Sets exit code (to EX_USAGE) and error
+message and flags the in progress parse() to return false.
+
+| cli.commandExists
+| Returns true if the named command has been defined; used by the help command
+implementation. Not reliable before cli.parse() has been called and had a
+chance to update the internal data structures.
+
+| cli.parseExit
+| Intended for use in action callbacks. Sets exit code to EX_OK, and causes an
+in progress cli.parse() or cli.exec() to return false.
+
+| cli.parseValue
+| Used to populate an option with an arbitrary input string through the
+standard parsing logic. Since it causes the parse and check actions to be
+called care must be taken to avoid infinite recursion if used from those
+actions. Can be used from after actions to simulate a value.
+
+| cli.<<guide.adoc#prompting, prompt>>
+| Prompt sends a prompt message to cout and read a response from cin (unless
+cli.iostreams() changed the streams to use), the response is then passed to
+cli.parseValue() to set the value and run any actions.
+
+| opt.<<guide.adoc#optional-values, assignImplicit>>
+| Set option to (or add to option vector) the value for missing optionals.
+
+| opt.defaultFrom
+| Get default from to use when populating the option from an action that's not
+tied to a command line argument.
+
+| opt.defaultPrompt
+| Get default name to use in prompts when not tied to a command line.
+
+| opt.<<guide.adoc#parse-actions, parseValue>>
+| Parse the string into the value, return false on error.
+
+| opt.reset
+| Set option to its default value.
+
+2+h| After parsing
+
+| opt.<<guide.adoc#life-after-parsing, operator bool>>
+| True if the value was populated from the command line, even if that value
+happens to be the same as the default.
+
+| opt.<<guide.adoc#life-after-parsing, operator *>>
+| Reference to underlying value or, for OptVec&lt;T>, vector of values.
+
+| opt.<<guide.adoc#life-after-parsing, operator -{gt}>>
+| Pointer to underlying value or value vector.
+
+| opt.<<guide.adoc#life-after-parsing, from>>
+| Name of the last argument to populate the value, or an empty string if it
+wasn't populated.
+
+| opt.maxSize
+| Maximum values required for option, always 1 for non-vectors. Vectors default
+to -1 (for unlimited).
+
+| opt.minSize
+| Minimum values required for option, always 1 for non-vectors. Vectors default
+to 1.
+
+| opt.<<guide.adoc#life-after-parsing, pos>>
+| Absolute position in expanded argv[] of last the argument that populated the
+value. If pos() is 0 the value wasn't populated from the command line or wasn't
+populated at all, checking from() may help tell the difference. The expanded
+argv is argv after all environment variable and response file expansion has
+been done.
+
+| opt.<<guide.adoc#counting, size>>
+| Number of values, always 1 for non-vectors.
+
+| optVec.<<guide.adoc#vector-options, operator []>>
+| Array access to members of value vector.
+
+| optVec.from(index)
+| Name of the argument that populated the value at the index, or empty string
+if the index is out of bounds.
+
+| optVec.pos
+| Position in argv[], after its environment variable and response file
+expansion, of argument that populated the value. Returns 0 if index is out of
+bounds.
+|===
+
+== Subcommands
+
+[%autowidth]
+|===
+2+| Create
+
+| cli.<<guide.adoc#subcommands, command>>
+| Changes config context to reference the options of the selected command. Use
+an empty string to specify the top level context. If a new command is selected
+it is created in the command group of the current context.
+
+| cli.<<guide.adoc#help-subcommand, helpCmd>>
+| Add "help" command that shows the help text for other commands. Allows users
+to run "prog help command" in addition to the more awkward "prog command
+--help".
+
+2+h| Configure
+
+| cli.<<guide.adoc#subcommands, action>>
+| Action that should be taken when the currently selected command is run.
+Actions are executed when cli.exec() is called by the application.
+
+| cli.<<guide.adoc#exec-actions, afterExec>>
+| Action taken after the currently selected command is run.
+
+| cli.<<guide.adoc#exec-actions, beforeExec>>
+| Action taken immediately before the currently selected command is run.
+
+| cli.<<guide.adoc#external-commands, unknownArgs(bool)>>
+| Makes all arguments following the command appear in cli.unknownArgs() instead
+of populating any defined options, operands, or subcommands.
+
+| cli.<<guide.adoc#external-commands, unknownCmd>>
+| Allows unknown subcommands, and sets the action to run when they occur. After
+parsing cli.commandMatched() and cli.unknownArgs() can be used to get the
+command and it's arguments.
+
+2+h| After parsing
+
+| cli.<<guide.adoc#external-commands, commandMatched>>
+| Command to run, as determined by the arguments, empty string if there are no
+commands defined or none were matched.
+
+| cli.<<guide.adoc#external-commands, unknownArgs>>
+| If commands are defined, and the matched command is unknown or configured to
+have unknown arguments, the unknownArgs vector is populated with the all
+arguments that follow the command. Including any that started with "-", as if
+"--" had been given.
+
+2+h| While executing
+
+| cli.badUsage
+| Sets exit code (to EX_USAGE) and error message and flags in progress exec()
+to return false.
+
+| cli.fail
+| Sets exitCode(), errMsg(), and errDetail(), intended to be called from
+command actions, parsing related failures normally use cli.badUsage() instead.
+
+| cli.parseExit
+| Clears the error state and flags exec() to return false. Used when printing
+help text, etc.
+|===
+
+== Help Text
+
+[%autowidth]
+|===
+2+| Command groups
+
+| cli.<<guide.adoc#command-groups, cmdGroup>>
+| Changes the command group of the current command. Because new commands start
+out in the same group as the current command, it can be convenient to create
+all the commands of one group before moving to the next.
+
+| cli.<<guide.adoc#command-groups, cmdSortKey>>
+| Command groups are sorted by key, defaults to group name.
+
+| cli.<<guide.adoc#command-groups, cmdTitle>>
+| Heading title to display, defaults to group name. If empty there will be a
+single blank line separating this group from the previous one.
+
+2+h| Commands
+
+| cli.<<guide.adoc#page-layout, header>>
+| Arbitrary help text, for the command, before the usage section. Defaults to
+value set for top level command.
+
+| cli.<<guide.adoc#page-layout, desc>>
+| Help text, for the command, between the usage and arguments / options.
+
+| cli.<<guide.adoc#page-layout, footer>>
+| Help text, for the command, after the options. Defaults to value set for top
+level command.
+
+2+h| Option groups
+
+| cli.<<guide.adoc#option-groups, group>>
+| Changes configuration context to point at the selected option group of the
+current command.
+
+| cli.<<guide.adoc#option-groups, sortKey>>
+| Sets sort key of current option group. Option groups are sorted by key,
+defaults to group name.
+
+| cli.<<guide.adoc#option-groups, title>>
+| Sets heading title for current option group to display, defaults to group
+name. If empty there will be a single blank line separating this group from the
+previous one.
+
+2+h| Options
+
+| opt.<<guide.adoc#option-groups, group>>
+| Set group under which this argument will show up in the help text.
+
+| opt.<<guide.adoc#page-layout, desc>>
+| Set description to associate with the argument in help text.
+
+| opt.<<guide.adoc#flag-values, nameDesc>>
+| Set text to appear in the first column of the options list for this opt. The
+entire clause, such as "-c, --count=NUM", will be replace with this text.
+
+| opt.<<guide.adoc#page-layout, valueDesc>>
+| Set name of meta-variable in help text. For example, would change the "NUM"
+in "--count=NUM" to something else.
+
+| opt.<<guide.adoc#page-layout, defaultDesc>>
+| Set text to appear in the default clause of this options help text. Can
+change the "0" in "(default: 0)" to something else, or use an empty string to
+suppress the entire clause.
+
+| opt.<<guide.adoc#flag-values, show>>
+| Controls whether or not the option appears in help text.
+
+2+h| Print
+
+| cli.<<guide.adoc#going-your-own-way, printError>>
+| If exitCode() is not EX_OK, prints the errMsg and errDetail (if present),
+otherwise does nothing. Returns exitCode(). Only makes sense after parsing has
+completed.
+
+| cli.<<guide.adoc#going-your-own-way, printHelp>>
+| Write help text for selected command to std::ostream&amp;
+
+| cli.<<guide.adoc#going-your-own-way, printUsage>>
+| Write simple usage.
+
+| cli.<<guide.adoc#going-your-own-way, printUsageEx>>
+| Write usage, but include names of all non-default options.
+
+| cli.<<guide.adoc#going-your-own-way, printOperands>>
+| Write names and descriptions of operands (i.e. positional arguments).
+
+| cli.<<guide.adoc#going-your-own-way, printOptions>>
+| Write full option descriptions.
+
+| cli.<<guide.adoc#going-your-own-way, printCommands>>
+| Write names and descriptions of commands
+
+| cli.<<guide.adoc#paragraphs, printText>>
+a| Write text and simple tables, wrapping as needed. Characters with special
+meaning when embedded in the text:
+[%autowidth, cols="^,<"]
+!===
+2+<h! Separators
+! \n ! Paragraph or row (in tables) separator.
+! \t ! Column separator in table row.
+2+<h! Preamble
+! SP ! Increase indent of first line of paragraph or column text.
+! \a
+! Set min and max widths of a table column as percentages of console width.
+Appears as "\aMIN MAX\a", where MIN and MAX are floats parsed via strtof().
+Only valid for columns in rows that are marked with '\f' (new table).
+! \f ! Start of new table.
+! \r ! Decrease indent of wrapped text.
+! \v ! Increase indent of wrapped text.
+2+<h! Body
+! SP ! Soft word break.
+! \b ! Non-breaking space.
+!===
+
+| Cli::<<guide.adoc#value-description, valueDesc>><T>
+| Default friendly name for type, such as NUM, FLOAT, or STRING.
+|===
+
+== Conversions
+
+[%autowidth]
+|===
+2+| To Argv
+
+| Cli::toArgv(argc, argv)
+| Copy array of pointers to argument vector of strings (args).
+
+| Cli::toArgvL(arg0, ...)
+| Copy arguments to vector of strings. Uses cvt.toString to convert arguments.
+
+| Cli::toPtrArgv(args)
+| Create vector of pointers suitable for use with argc/argv APIs, has a
+trailing null that is not included in size(). The return values point into the
+source vector of strings and are only valid until that vector is resized or
+destroyed.
+
+| Cli::toArgv(string)
+| Parse command line into argument vector of strings (args), using default
+conventions (Gnu or Windows) of the platform.
+
+| Cli::toGlibArgv
+| Parse according to glib conventions, based on the UNIX98 shell spec.
+
+| Cli::toGnuArgv
+| Parse using GNU conventions, same rules as buildargv().
+
+| Cli::toWindowsArgv
+| Parse using Windows conventions.
+
+2+h| To Command Line
+
+| Cli::toCmdline(argc,&nbsp;argv) +
+Cli::toCmdline(args)
+| Join arguments into a single command line, escaping as needed, that will
+parse back into those same arguments. Uses the default conventions (Gnu or
+Windows).
+
+| Cli::toCmdlineL(arg0, ...)
+| Join discrete arguments into a single command line. Uses cvt.toString to
+convert arguments.
+
+| Cli::toGlibCmdline +
+Cli::toGlibCmdlineL
+| Join arguments according to glib conventions, based on UNIX98 shell
+specification.
+
+| Cli::toGnuCmdline +
+Cli::toGnuCmdlineL
+| Join arguments using GNU conventions, same rules as buildargv().
+
+| Cli::toWindowsCmdline +
+Cli::toWindowsCmdlineL
+| Join arguments using Windows conventions.
+
+2+h| Value to/from String
+
+| opt.fromString<T> +
+cvt.fromString<T>
+| Parses string into any supported type.
+
+| opt.toString<T> +
+cvt.toString<T>
+| Converts value of any supported type into a string.
+|===
